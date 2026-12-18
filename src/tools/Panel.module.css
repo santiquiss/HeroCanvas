@@ -52,11 +52,7 @@
 .tabs {
   flex: none;
   display: flex;
-  gap: 2px;
-  padding: 8px 6px 0;
-  /* Every tab shows its name: a panel dragged narrow scrolls them instead of cutting one. */
-  overflow-x: auto;
-  scrollbar-width: none;
+  padding: 8px 4px 0;
   border-bottom: 1px solid var(--ui-line-subtle);
 }
 .tab {
@@ -64,7 +60,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 6px 6px 8px;
+  padding: 6px 5px 8px;
   white-space: nowrap;
   border: none;
   background: none;
@@ -82,6 +78,24 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+}
+
+/* A group of sections further down a panel (User's Device): its name over them, no line of its own (the section
+   above already ends in one). */
+.group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 20px 12px 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ui-text);
+}
+.groupHint {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--ui-text-muted);
 }
 
 /* Sections (inspector) */
@@ -474,7 +488,7 @@
   cursor: default;
 }
 
-/* Scenarios: a control and its options as chips */
+/* Screen and User: a control and its options as chips */
 .controlLabel {
   color: var(--ui-text-2);
   font-size: 11px;
@@ -504,7 +518,7 @@
   text-transform: uppercase;
 }
 
-/* Scenarios' settings: the name on the left, a dropdown or a switch on the right. */
+/* Screen and User's settings: the name on the left, a dropdown or a switch on the right. */
 .setting {
   display: flex;
   flex-direction: column;
@@ -603,7 +617,7 @@
   transform: translateX(12px);
 }
 
-/* Scenarios: the persona in use, and a dropdown with the others (PersonaPicker) */
+/* User: the persona in use, and a dropdown with the others (PersonaPicker) */
 .persona {
   width: 100%;
   display: flex;

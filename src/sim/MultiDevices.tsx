@@ -148,7 +148,7 @@ function DesignPicker({ value, onPick, row = false }: { value?: string; onPick: 
 }
 
 /**
- * The device's language: by default the global one (`?lang=`, Scenarios › Language, named in the list); another is an
+ * The device's language: by default the global one (`?lang=`, User › Device › Language, named in the list); another is an
  * override, the icon on with its code (a row of devices reads as the languages they show).
  */
 function LanguagePicker({ value, onPick, row = false }: { value?: Language; onPick: (lang: Language | undefined) => void; row?: boolean }) {

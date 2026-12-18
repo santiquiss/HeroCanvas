@@ -5,7 +5,7 @@ description: Create one or several personas for the connected app - read the app
 
 # New personas
 
-A **persona** is someone the app is tried as: picked in the Scenarios panel (`?persona=<id>`), every screen shows
+A **persona** is someone the app is tried as: picked in the User panel (`?persona=<id>`), every screen shows
 their data. HeroCanvas only carries the pick; the app declares them (`appConfig.personas`: `id`, `name`, a one-line
 `description`, an optional `avatar`) and its mock data module gives each one their data. One module holds it all:
 `PERSONAS` and the data per persona id (the `sample-tasks` tag has an example, its `app/data/sample.ts`).
@@ -62,7 +62,7 @@ initials or a generated one instead.
 ## 4. Save
 
 - **The persona**: in the app's personas list (the one `appConfig.personas` reads), with a kebab-case `id`, its
-  `name`, a `description` of one line for the Scenarios panel ("Admin on the paid plan, a busy team"), and `avatar` if
+  `name`, a `description` of one line for the User panel ("Admin on the paid plan, a busy team"), and `avatar` if
   there's a photo. The list's first persona is the default: add new ones after it unless the person says otherwise.
 - **Their data**: in the mirror's one mock data module, keyed by the persona's id, in the same shapes the screens
   already read. Derived, not duplicated: counts, totals and "3 overdue" come from the data, so every screen agrees.

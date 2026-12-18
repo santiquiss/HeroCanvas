@@ -123,7 +123,7 @@ export interface PageDef {
    */
   flow?: FlowDef;
   /**
-   * Conditions to try the page in (Scenarios panel): content, special cases. Each sets one of the page's state params,
+   * Conditions to try the page in (the Screen panel's States): content, special cases. Each sets one of the page's state params,
    * which the page reads as usual (added to its state for you). Who's using the app goes for every page (the app's personas).
    */
   controls?: PageControl[];

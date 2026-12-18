@@ -73,7 +73,7 @@ export type ProposalLayout = ScreenLayout;
 
 /** What a proposal's pages.tsx exports. */
 /**
- * Where a change can be seen: a page, its params, and the URL state that shows it (a persona, a Scenarios control,
+ * Where a change can be seen: a page, its params, and the URL state that shows it (a persona, a page control,
  * a flow's step). For a component that isn't on its page as it loads (it shows for a new user, after a tap…).
  */
 export interface ShowPlace {

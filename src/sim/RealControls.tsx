@@ -100,7 +100,7 @@ export function RealControls({
             </button>
           </span>
         </div>}
-        {PERSONAS.length > 0 && showsTool('scenarios') && <label className={styles.row}>
+        {PERSONAS.length > 0 && showsTool('user') && <label className={styles.row}>
           <span>{t('Persona')}</span>
           <select
             className={styles.select}

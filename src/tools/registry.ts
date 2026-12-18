@@ -8,10 +8,10 @@ import { ComponentsPanel } from './ComponentsPanel';
 import { ControlsPanel } from './ControlsPanel';
 import { InspectPanel } from './InspectPanel';
 import { LayersPanel } from './LayersPanel';
-import { PageInspector } from './PageInspector';
 import { PagesPanel } from './PagesPanel';
 import { ProposalPanel } from './ProposalPanel';
-import { ScenariosPanel } from './ScenariosPanel';
+import { ScreenPanel } from './ScreenPanel';
+import { UserPanel } from './UserPanel';
 import { TokensPanel } from './TokensPanel';
 import { ComponentInfoPanel, ComponentStateBadge } from './ComponentInfoPanel';
 import { WalkthroughPanel } from '../walkthrough/WalkthroughPanel';
@@ -50,8 +50,10 @@ export const TOOLS: ToolDef[] = [
   { id: 'info', title: t('Info'), icon: 'info', side: 'right', component: ComponentInfoPanel, modes: ['components'], badge: ComponentStateBadge },
   { id: 'props', title: t('Props'), icon: 'tune', side: 'right', component: ControlsPanel, modes: ['components'] },
   { id: 'inspect', title: t('Inspect'), icon: 'ads_click', side: 'right', component: InspectPanel, whileInspecting: true },
-  { id: 'page', title: t('Page'), icon: 'info', side: 'right', component: PageInspector, modes: ['prototype'] },
-  { id: 'scenarios', title: t('Scenarios'), icon: 'science', side: 'right', component: ScenariosPanel, modes: ['prototype', 'flow'] },
+  // Trying the screens, by what each changes: this page's states (and what there is to know about it), and who uses the
+  // app, on every page, with their device further down.
+  { id: 'screen', title: t('Screen'), icon: 'tune', side: 'right', component: ScreenPanel, modes: ['prototype'] },
+  { id: 'user', title: t('User'), icon: 'person', side: 'right', component: UserPanel, modes: ['prototype', 'flow'] },
   // Its panel loads when the tab opens; the tab counts the open threads. In Components, on a component's examples.
   { id: 'comments', title: t('Comments'), icon: 'chat_bubble', side: 'right', component: CommentsTool, modes: ['prototype', 'flow', 'components'], badge: CommentsBadge },
   { id: 'proposal', title: t('Proposal'), icon: 'call_split', side: 'right', component: ProposalPanel, modes: ['prototype', 'flow'], badge: ProposalChangeCounts },

@@ -120,7 +120,7 @@ don't import it.
 **Themes of its own** (palettes its settings offer beyond light and dark): list them in `appConfig.themes` (the
 default first; `scheme: 'dark'` for one made dark, as SwiftUI's `preferredColorScheme`), each one's tokens in a
 `[data-app-theme='<id>']` block after the light and dark ones. The app's own picker reads and sets it with
-`useAppTheme()`; the designer picks it in Scenarios › Theme.
+`useAppTheme()`; the designer picks it in User › Device › Theme.
 
 **An appearance setting** (follow the system, or always light or dark; no palette of its own) isn't a theme: declare
 it as `appConfig.appearance` with its three options as the app names them (`{ system: 'Automático', light: 'Claro',

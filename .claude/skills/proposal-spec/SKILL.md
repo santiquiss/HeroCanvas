@@ -28,7 +28,7 @@ Not for a project whose handoff is its code (`herocanvas.config.ts` `projects`, 
 ## 1. `spec.json`: its screens and states
 
 In the proposal's folder. **Every screen the proposal adds or changes, in every state that looks or behaves
-differently**: empty and filled, an error, each permission, free and paid, each version (`variant`), each Scenarios
+differently**: empty and filled, an error, each permission, free and paid, each version (`variant`), each page
 control that changes it, a sheet or dialog open. Read `handoff.md` and the proposal's `pages.tsx` (`show`, `variants`,
 its controls) to list them; ask the person when a state's worth showing is unclear.
 
@@ -51,7 +51,7 @@ its controls) to list them; ask the person when a state's worth showing is uncle
 ```
 
 - `route` and `steps` as `npm run shot` takes them (the proposal's code is added; a version: `&variant=b`). A state
-  reached only by taps the route can't express needs a param for it (a Scenarios control), not a long list of steps.
+  reached only by taps the route can't express needs a param for it (a page control, in Screen › States), not a long list of steps.
 - `when`: the condition that leads to it, as the user would meet it. `shows`: what's there. `actions`: what each thing
   does, `to` the id of the screen it leads to (a link in the spec).
 - `group`: a heading for screens that go together, numbered in the order a person meets them.

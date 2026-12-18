@@ -1,9 +1,10 @@
 import { useEffect, useState, type PointerEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import { Icon } from '../components/Icon';
 import { useDesignRoot } from '../design/DesignContext';
 import { useSimQuery, type Mode } from '../sim/modes';
 import { TOOLS } from './registry';
+import { PanelTabs } from './PanelTabs';
+import { RENAMED_TOOLS } from '../share/profiles';
 import { showsTool } from '../share/view';
 import { useCanWrite } from '../persist/devApi';
 
@@ -33,7 +34,7 @@ export interface PanelPrefs {
   width?: Partial<Record<'left' | 'right', number>>;
 }
 
-// The right one fits its three tabs with the proposal's change counts in the last.
+// Tabs that don't fit the width become a dropdown (PanelTabs).
 export const DEFAULT_W = { left: 248, right: 296 };
 const MIN_W = 200;
 const MAX_W = 520;
@@ -94,7 +95,9 @@ export function PanelHost({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname, claimed]);
   if (!tools.length) return null;
-  const active = tools.find((t) => t.id === prefs.tool[side]) ?? tools[0];
+  // A tab remembered by an id that changed (Scenarios, Page) opens the one that took it over.
+  const remembered = prefs.tool[side];
+  const active = tools.find((t) => t.id === remembered) ?? tools.find((t) => t.id === RENAMED_TOOLS[remembered ?? '']?.[0]) ?? tools[0];
   const C = active.component;
   // A tool with its own routes (Components, Tokens) opens them: its tab and the view go together.
   const pick = (t: (typeof tools)[number]) => {
@@ -104,15 +107,7 @@ export function PanelHost({
   return (
     <aside className={`${styles.panel} ${styles[side]}`} style={{ width: prefs.width?.[side] ?? DEFAULT_W[side] }}>
       <ResizeEdge side={side} width={prefs.width?.[side] ?? DEFAULT_W[side]} onWidth={(w) => update({ width: { [side]: w } })} />
-      <div className={styles.tabs}>
-        {tools.map((t) => (
-          <button key={t.id} data-tour={`panel-${t.id}`} className={`${styles.tab} ${t === active ? styles.tabOn : ''}`} title={t.title} onClick={() => pick(t)}>
-            <Icon name={t.icon} size={16} />
-            {t.title}
-            {t.badge && <t.badge />}
-          </button>
-        ))}
-      </div>
+      <PanelTabs tools={tools} active={active} onPick={pick} />
       <div className={styles.body}>
         <C />
       </div>

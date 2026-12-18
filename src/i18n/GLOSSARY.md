@@ -19,7 +19,7 @@ and token names), keyboard keys, and units as they are.
 | Inspect | Inspeccionar |
 | Layers | Capas |
 | Pages / Page | Páginas / Página |
-| Scenarios | Escenarios |
+| User (panel) | Usuario |
 | Persona / Personas | Persona / Personas |
 | Comments / Comment | Comentarios / Comentario |
 | Capture | Captura (the mode); Capturar (the action) |

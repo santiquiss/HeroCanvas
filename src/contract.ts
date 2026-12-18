@@ -7,7 +7,7 @@ import type { AppKit } from './kit/appKit';
 export interface Persona {
   id: string;
   name: string;
-  /** One line on who they are, for the Scenarios panel. */
+  /** One line on who they are, for the User panel. */
   description?: string;
   /** Its photo, under public/ (`npm run persona:avatar` makes `personas/<id>.png`); none: their initials. */
   avatar?: string;
@@ -19,7 +19,7 @@ export interface Persona {
 }
 
 /**
- * One of the app's own conditions, for every page (Scenarios › App; `?<param>=`): something about the account or the
+ * One of the app's own conditions, for every page (User › In the app; `?<param>=`): something about the account or the
  * app that changes the screens, a feature flag, a backend state. Each persona has its value (`Persona.values`); the
  * panel can change it for a moment, and a link keeps it. The screens read it with `useAppControl(param)`.
  */
@@ -91,19 +91,19 @@ export interface AppConfig {
   name: string;
   /** The app's languages, its base first. None: English only. */
   languages?: { id: string; name: string }[];
-  /** Who the app is tried as (Scenarios panel; `?persona=`), the default first. None: no picker. */
+  /** Who the app is tried as (User panel; `?persona=`), the default first. None: no picker. */
   personas?: Persona[];
   /** The app's own conditions for every page (AppControl), each persona with its values. */
   controls?: AppControl[];
   /**
    * The app's own themes, beyond light and dark (palettes its user picks in its settings), the default first
-   * (Scenarios › Theme; `?apptheme=`; the app picks one with useAppTheme). None: just light and dark.
+   * (User › Device › Theme; `?apptheme=`; the app picks one with useAppTheme). None: just light and dark.
    */
   themes?: AppTheme[];
   /**
    * The app's appearance setting (follow the system, or always light or dark), its three options as the app names
    * them. The designer's Light / Dark is the system's; the app's choice, when light or dark, overrides it on the
-   * screens (Scenarios › Appearance; `?appearance=`; the app reads and sets it with useAppearance). Not a theme: no
+   * screens (User › Device › Appearance; `?appearance=`; the app reads and sets it with useAppearance). Not a theme: no
    * palette of its own. None: the screens follow the designer's switch.
    */
   appearance?: { system: string; light: string; dark: string };
@@ -223,7 +223,7 @@ export interface ScreenLayout {
  * The app's launch, the same four phases on every platform: the **screen** the system draws while the app loads
  * (iOS's launch screen, Android's splash screen: a background, the icon, a brand mark), how its icon **enter**s, how
  * long it **hold**s while the app loads, and how it **exit**s into the first screen. HeroCanvas plays it on a cold
- * start (Scenarios › Launch); screens learn when it's over with useLaunchPhase().
+ * start (User › Device › Launch); screens learn when it's over with useLaunchPhase().
  */
 export interface LaunchConfig {
   /** The screen's background, a CSS color or gradient, per theme or one for both. */

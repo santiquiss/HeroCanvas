@@ -1,5 +1,5 @@
-// Inspector for the current page: manifest entry, params, owned state, the navigation stack,
-// a shareable link and the layout metrics the screens see. A flow page gets its steps, to go through one at a time.
+// The page on screen, to read (Screen's Info): its manifest entry, params, owned state, the navigation stack, a
+// shareable link and the layout metrics the screens see. And a flow page's steps, to go through one at a time (Screen).
 import { Fragment, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { Icon } from '../components/Icon';
@@ -17,7 +17,8 @@ import { STATUS_COLOR, STATUS_WORD } from './PagesPanel';
 import styles from './Panel.module.css';
 import { t } from '../i18n/ui';
 
-export function PageInspector() {
+/** What there is to know about the page in front, under Screen's Info: its entry, params, stack, link and layout. */
+export function PageInfo() {
   const nav = useNavRoot();
   const { layout: L } = useSim();
   const [search] = useSearchParams();
@@ -43,10 +44,6 @@ export function PageInspector() {
   return (
     <>
       <div className={styles.section}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-          <span style={{ flex: 1, fontSize: 14, fontWeight: 600, lineHeight: '20px' }}>{nav.title(top)}</span>
-          <span className={styles.badge}>{ROLE_NAMES[def.level]}</span>
-        </div>
         <div className={styles.kv}>
           <span className={styles.k}>{t('Id')}</span>
           <span className={`${styles.v} ${styles.mono}`}>{top.id}</span>
@@ -67,7 +64,6 @@ export function PageInspector() {
         </div>
       </div>
 
-      {def.flow && <FlowSection id={top.id} />}
 
 
       <div className={styles.section}>
@@ -153,7 +149,7 @@ export function PageInspector() {
 }
 
 /** The flow's current step, back / next through the steps, where its actions go, and the loaders' hold. */
-function FlowSection({ id }: { id: string }) {
+export function FlowSection({ id }: { id: string }) {
   const nav = useNavRoot();
   const [search] = useSearchParams();
   const patch = useUrlPatch();

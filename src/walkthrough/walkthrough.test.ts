@@ -37,7 +37,7 @@ describe.runIf(walked.length)('every walkthrough', () => {
         const next = (st.marks ?? []).find((m) => m.next);
         const after = story.steps[i + 1];
         // A tap that opens another page: the step after starts on that page, its own way. One with no actions is
-        // declared by its state (a Scenarios param), not replayed.
+        // declared by its state (a page control's param), not replayed.
         if (!next || !after || after.place.page !== st.place.page || !after.actions?.length) return;
         // What changes the app: a scroll or a wait only places it.
         const acts = (list: WalkAction[]) => list.filter((a) => typeof a === 'string' || !('scroll' in a || 'wait' in a));

@@ -7,7 +7,7 @@ connects their app in minutes, and from then on designs, reviews and hands off o
 ## What a team gets
 
 The canvas and its devices, the simulator (navigation, list–detail, sheets that become menus and dialogs on large
-screens, the keyboard, accessibility text sizes, light and dark, languages), Flow, Scenarios (personas, page
+screens, the keyboard, accessibility text sizes, light and dark, languages), Flow, Screen and User (personas, page
 controls), proposals with versions and a handoff, comments, Capture (images and videos), Inspect, Layers and the
 component gallery. None of it knows the app: it reads it through the app boundary.
 

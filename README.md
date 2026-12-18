@@ -4,7 +4,7 @@
 
 ### Superpowers for Designers
 
-<a href="src/CHANGELOG.md"><img alt="Version" src="https://img.shields.io/badge/version-0.58.1-3b6fd8"></a>
+<a href="src/CHANGELOG.md"><img alt="Version" src="https://img.shields.io/badge/version-0.59.0-3b6fd8"></a>
 <a href="LICENSE"><img alt="License: Apache 2.0" src="https://img.shields.io/badge/license-Apache%202.0-3b6fd8"></a>
 <img alt="Status: beta" src="https://img.shields.io/badge/status-beta-e0362f">
 <a href="https://github.com/santiquiss/HeroCanvas/actions/workflows/checks.yml"><img alt="Checks" src="https://github.com/santiquiss/HeroCanvas/actions/workflows/checks.yml/badge.svg"></a>
@@ -135,7 +135,7 @@ npm run dev
 Open the address it prints. With no app connected yet, the devices show HeroCanvas's own **tour**, an iOS-style app
 in three tabs: **Welcome** (what HeroCanvas is, its goal, how it works), **Tour** (a page per part of HeroCanvas, each
 with something to try on the interface around the device: devices, themes, Inspect and Layers, Pages and Flow,
-Scenarios, proposals, Capture) and **Get Started** (how to connect your app). Every part of HeroCanvas works on it;
+Screen and User, proposals, Capture) and **Get Started** (how to connect your app). Every part of HeroCanvas works on it;
 connecting your app replaces it.
 
 ### 3. Make it yours
@@ -204,10 +204,11 @@ Other agents can read the same files: they're plain Markdown.
   list–detail on wide screens, tabs that become a sidebar on tablets, and one rule for sheets: an action sheet on a
   phone becomes a menu on an iPad, as in the app; a task is a dialog.
 - **Launch**: the app's launch screen and its way into the first screen (screen, enter, hold, exit: the same four
-  phases as iOS and Android), played on a cold start; Pages' Launch screen (or Scenarios' Replay) plays it again.
-- **Pages, Flow, Scenarios**: every page and its variants; flows laid out step by step; personas, the language (right
-  to left too), iOS and Android text sizes and Bold Text, and each page's own controls — all in the URL, so a
-  scenario is a link to share.
+  phases as iOS and Android), played on a cold start; Pages' Launch screen (or User › Device › Launch's Replay) plays it again.
+- **Pages, Flow, Screen and User**: every page and its variants; flows laid out step by step; on the right, **Screen**
+  (the page's own states, its flow, its info) and **User** (the persona, what about them changes the screens, and
+  their device: appearance, the language, right to left too, iOS and Android text sizes and Bold Text) — all in the
+  URL, so a scenario is a link to share.
 - **Themes and tokens**: light and dark, or your app's own themes (Classic, Graphite, Stone…), picked from the canvas;
   the Tokens view lists every token with a column per theme.
 - **The iOS kit** (`herocanvas/ios`): SwiftUI's own views (NavigationStack, List sections and rows, Picker, Menu,

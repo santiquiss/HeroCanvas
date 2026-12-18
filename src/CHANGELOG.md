@@ -6,6 +6,27 @@ HeroCanvas's own versions (`src/version.json`, in the toolbar's ⓘ); each relea
 While in 0.x: the minor number (0.**Y**.0) goes up for new features or architecture changes; the patch number
 (0.Y.**Z**) for fixes, polish and small additions.
 
+## 0.59.0 — 2026-12-18
+
+- **The right panel by what each thing changes: Screen and User**, instead of Page and Scenarios. **Screen** is the
+  page in front: its states (the page's `controls`, then those of the pages under it), its flow's steps, and under
+  **Info** (folded, remembered) its id, params, open pages, link and layout. **User** is who uses the app, on every
+  page: the persona, **In the app** (the app's `controls`), and further down **Device**: the app's theme and
+  appearance, the device's language and accessibility, and the launch, the same for every persona. A value changed
+  from its default is marked with a dot (`src/tools/ScreenPanel.tsx`, `UserPanel.tsx`, `DeviceSettings.tsx`, the
+  rows they share in `settingsKit.tsx`; Page's info in `PageInfo.tsx`).
+- **Tabs that don't fit go in a More dropdown** (`src/tools/PanelTabs.tsx`): a side's tabs keep their names, in their
+  order, as many as fit its width (the first always); the rest are in **More** after them, which shows the open one's
+  name when it's one of them. They no longer scroll.
+- The tour's step, the README and the skills say Screen and User.
+
+**Contract**
+
+- The panels' ids changed: `page` is `screen`, `scenarios` is `user`. A guest profile (`src/share/profiles.ts`) or a
+  hidden list that names the old ids still shows the panels that took them over (`RENAMED_TOOLS`), and a tab
+  remembered by an old id opens its new one; rename them when convenient. Nothing else to adapt: the manifest's
+  `controls`, `appConfig.controls`, personas, themes and launch are read as before.
+
 ## 0.58.1 — 2026-11-26
 
 - **With the side panel open, no page of the app's area takes the iPhone Duo's column** (#2): on the inner display in

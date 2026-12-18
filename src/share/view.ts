@@ -1,7 +1,7 @@
 // The view this browser shows (src/share/profiles.ts): a guest's, from the cookie their link set (src/share/gate.ts),
 // or one tried with `?view=<profile>` (kept for the tab until `?view=full`), as on `npm run dev`, where there's no
 // door. Read once when the designer loads: a link opens a new page, so it never changes while one is open.
-import { parseHidden, profilesOf, type ViewControl, type ViewProfile } from './profiles';
+import { parseHidden, profilesOf, RENAMED_TOOLS, type ViewControl, type ViewProfile } from './profiles';
 
 export const PROFILES: Record<string, ViewProfile> = profilesOf(__HC_SHARE__.profiles);
 
@@ -128,4 +128,6 @@ export function isTeam(): Promise<boolean> {
 /** Whether the view keeps a control (always, with the whole designer). */
 export const can = (c: ViewControl): boolean => !VIEW || VIEW.profile.controls.includes(c) || VIEW.allowed.includes(c);
 export const showsMode = (mode: string): boolean => !VIEW || VIEW.profile.modes.includes(mode);
-export const showsTool = (id: string): boolean => !VIEW || (VIEW.profile.tools.includes(id) && !VIEW.hidden.includes(id));
+/** Whether the view keeps a panel: by its id, or by an old one that took it in (a profile's `'scenarios'`). */
+const names = (list: string[], id: string) => list.includes(id) || list.some((old) => RENAMED_TOOLS[old]?.includes(id));
+export const showsTool = (id: string): boolean => !VIEW || (names(VIEW.profile.tools, id) && !names(VIEW.hidden, id));

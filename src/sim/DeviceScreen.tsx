@@ -452,7 +452,7 @@ function Screen({ preview = false, overlays = !preview }: { preview?: boolean; o
         data-theme={theme}
         // The app's own theme (appConfig.themes): its tokens' block in app/theme.css.
         data-app-theme={appTheme?.id}
-        // The device's language (Scenarios › Language): the browser hyphenates and picks quotes by it.
+        // The device's language (User › Device › Language): the browser hyphenates and picks quotes by it.
         lang={language}
         // Right to left (Arabic, Hebrew…), the screen mirrors: rows, bars and the status bar flip, as iOS and Android do.
         dir={isRtl(language) ? 'rtl' : 'ltr'}
@@ -463,7 +463,7 @@ function Screen({ preview = false, overlays = !preview }: { preview?: boolean; o
         data-bounce={L.os !== 'android' && !L.real ? '' : undefined}
         {...(preview ? {} : captureProps)}
         style={{
-          // The system's text size and Bold Text (Scenarios › Accessibility), as the type tokens they change (none at
+          // The system's text size and Bold Text (User › Device › Accessibility), as the type tokens they change (none at
           // the defaults).
           // Text with no size of its own has the browser's (16 px): it follows the scale too.
           fontSize: 'calc(16px * var(--text-scale, 1))',

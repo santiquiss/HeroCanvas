@@ -1,4 +1,4 @@
-// The Scenarios panel's persona: the one in use as a card, and a dropdown to pick another (one row each: avatar,
+// The User panel's persona: the one in use as a card, and a dropdown to pick another (one row each: avatar,
 // name, who they are). ui-sdk's Select (try-ui-library): opening, closing, the keyboard, typing a name, focus and
 // keeping the list on screen are its; the rows and their look are ours.
 import { Select, SelectContent, SelectItem, SelectTrigger } from '@ui-sdk/react/select';

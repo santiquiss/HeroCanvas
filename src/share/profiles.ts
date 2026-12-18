@@ -28,7 +28,7 @@ export interface ViewProfile {
   label: string;
   /** The modes it keeps (the rail's): 'prototype', 'flow', 'components', 'tokens'. */
   modes: string[];
-  /** The panels it keeps, by their id (src/tools/registry.ts): 'pages', 'layers', 'scenarios'… */
+  /** The panels it keeps, by their id (src/tools/registry.ts): 'pages', 'layers', 'screen', 'user'… */
   tools: string[];
   /** Of its panels, those a link can leave out (a checkbox each in Share: "Show Pages"). */
   optional?: string[];
@@ -36,6 +36,12 @@ export interface ViewProfile {
   /** Controls it doesn't keep that a link can give back (a checkbox each in Share: "Let them change the device"). */
   extra?: ViewControl[];
 }
+
+/**
+ * Panels split or renamed, by their old id, to the ones that took them over (the first: the one a remembered tab opens).
+ * A profile written with an old id (`'scenarios'`) keeps the new ones.
+ */
+export const RENAMED_TOOLS: Record<string, string[]> = { scenarios: ['user', 'screen'], page: ['screen'] };
 
 /** HeroCanvas's own: a team adds or replaces them in herocanvas.config.ts (`share.profiles`). */
 export const BUILT_IN_PROFILES: Record<string, ViewProfile> = {

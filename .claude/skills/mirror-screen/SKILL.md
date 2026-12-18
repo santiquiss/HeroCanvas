@@ -51,7 +51,7 @@ Table on iPad) reads `layout.horizontalSizeClass`; one by Android's window size 
 negative margins and pad its content by them (the tour's `Screen`, `src/tour/TourKit.tsx`), or the page shows beside it
 as it scrolls under. Sheets and dialogs through `useSim().openSheet` / `openDialog` / `useActionSheet` (they become
 menus and dialogs on large screens by themselves). States the person can try go in the page's manifest entry as
-`controls` (Scenarios). Then `status: 'done'` in `app/pages.tsx`.
+`controls` (the Screen panel's States). Then `status: 'done'` in `app/pages.tsx`.
 
 ## 5. Check it
 

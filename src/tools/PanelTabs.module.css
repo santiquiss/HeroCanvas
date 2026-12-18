@@ -1,0 +1,66 @@
+/* A side panel's tabs, and the dropdown after them with those that don't fit (PanelTabs). */
+.bar {
+  position: relative;
+  /* The row never scrolls: what doesn't fit is in the dropdown. */
+  overflow: hidden;
+}
+/* The row at its natural width, out of sight and out of the way, to measure. */
+.measure {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  visibility: hidden;
+  pointer-events: none;
+}
+/* The dropdown's chevron, beside the tab it shows ("More", or the open tab). */
+.chevron {
+  display: flex;
+  margin-left: -2px;
+}
+/* The tour's beacons for each tool, on the button. */
+.spot {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.menu {
+  composes: surface from '../theme/surface.module.css';
+  /* Placed by ui-sdk in the top layer, under its button. */
+  min-width: 160px;
+  width: max-content;
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+}
+.option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 0 8px;
+  border-radius: 6px;
+  color: var(--ui-text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.option[data-highlighted] {
+  background: var(--ui-hover);
+}
+.check {
+  display: flex;
+  margin-left: 8px;
+  visibility: hidden;
+}
+.option[data-selected] .check {
+  visibility: visible;
+}
