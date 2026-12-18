@@ -108,6 +108,17 @@
     transition: none;
   }
 }
+/* A mode still being built, beside its name in the tooltip. */
+.tag {
+  margin-left: 6px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
 /* The logo as the way back to the whole designer (a guest's view, for the team). */
 .brandBtn {
   border: none;

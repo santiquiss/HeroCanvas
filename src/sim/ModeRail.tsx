@@ -5,6 +5,7 @@
 import { useEffect } from 'react';
 import { useSearchParams } from 'react-router';
 import { Icon } from '../components/Icon';
+import { appConfig } from '@app/config';
 import { VersionButton } from './Changelog';
 import type { Mode } from './modes';
 import { setUiTheme, useUiTheme } from './uiTheme';
@@ -15,17 +16,20 @@ import styles from './ModeRail.module.css';
 
 type RailMode = Mode | 'capture';
 
-export const MODES: { mode: RailMode; label: string; icon: string }[] = [
+export const MODES: { mode: RailMode; label: string; icon: string; experimental?: boolean }[] = [
   { mode: 'prototype', label: t('Prototype'), icon: 'smartphone' },
   { mode: 'flow', label: t('Flow'), icon: 'account_tree' },
   { mode: 'components', label: t('Components'), icon: 'widgets' },
   { mode: 'tokens', label: t('Tokens'), icon: 'palette' },
   // The device as an image for marketing, turned in 3D; the right panel becomes its settings (src/capture).
   { mode: 'capture', label: t('Capture'), icon: 'photo_camera' },
+  // The store screenshots, made from the prototype's screens at each store's sizes (src/store). Experimental: only where
+  // the copy turns it on (herocanvas.config.ts `experimental.appStoreAssets`).
+  { mode: 'store', label: t('App Store Assets'), icon: 'storefront', experimental: true },
 ];
 
-/** The modes the view keeps (src/share/view.ts). */
-const RAIL_MODES = MODES.filter((m) => showsMode(m.mode));
+/** The modes the view keeps (src/share/view.ts); a web app (appConfig.web) is in no store. */
+const RAIL_MODES = MODES.filter((m) => showsMode(m.mode) && !(m.mode === 'store' && (appConfig.web || !__HC_EXPERIMENTAL__.appStoreAssets)));
 
 export function ModeRail({ mode, onMode }: { mode: Mode; onMode: (m: Mode, extra?: Record<string, string>) => void }) {
   const [search, setSearch] = useSearchParams();
@@ -73,12 +77,13 @@ export function ModeRail({ mode, onMode }: { mode: Mode; onMode: (m: Mode, extra
       {can('about') && <VersionButton rail />}
       <ul className={styles.items}>
         {/* A guest's view keeps only its modes; with one, the rail lists none. */}
-        {RAIL_MODES.length > 1 && RAIL_MODES.map(({ mode: m, label, icon }) => (
+        {RAIL_MODES.length > 1 && RAIL_MODES.map(({ mode: m, label, icon, experimental }) => (
           <li key={m}>
             <button data-tour={`mode-${m}`} className={`${styles.item} ${current === m ? styles.on : ''}`} aria-label={label} aria-current={current === m ? 'page' : undefined} onClick={() => go(m)}>
               <Icon name={icon} size={20} fill={current === m} />
               <span className={styles.tip} role="tooltip">
                 {m === 'capture' && capture ? t('Capture · Esc to leave') : label}
+                {experimental && <span className={styles.tag}>{t('Experimental')}</span>}
               </span>
             </button>
           </li>

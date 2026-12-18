@@ -36,6 +36,7 @@ export { useLaunchPhase, type LaunchPhase } from './sim/launchPhase';
 // hidden spot, the layout's and the motion's measures, and a page drawn on its own (PreviewScreen, a device's layout).
 export { SystemCamera } from './sim/SystemCamera';
 export { SystemPhotoPicker } from './sim/SystemPhotoPicker';
+export { SystemHealthAccess, type HealthDataType, type SystemHealthAccessProps } from './sim/SystemHealthAccess';
 export { OnScreen } from './sim/screenLayer';
 export { useSheetLink } from './sim/sheetLinks';
 // A sheet's content guarding its close, as Flutter's PopScope (an unsaved edit asks before the shim or a swipe drops it).

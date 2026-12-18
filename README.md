@@ -4,7 +4,7 @@
 
 ### Superpowers for Designers
 
-<a href="src/CHANGELOG.md"><img alt="Version" src="https://img.shields.io/badge/version-0.59.0-3b6fd8"></a>
+<a href="src/CHANGELOG.md"><img alt="Version" src="https://img.shields.io/badge/version-0.60.0-3b6fd8"></a>
 <a href="LICENSE"><img alt="License: Apache 2.0" src="https://img.shields.io/badge/license-Apache%202.0-3b6fd8"></a>
 <img alt="Status: beta" src="https://img.shields.io/badge/status-beta-e0362f">
 <a href="https://github.com/santiquiss/HeroCanvas/actions/workflows/checks.yml"><img alt="Checks" src="https://github.com/santiquiss/HeroCanvas/actions/workflows/checks.yml/badge.svg"></a>
@@ -141,7 +141,8 @@ connecting your app replaces it.
 ### 3. Make it yours
 
 `herocanvas.config.ts`, at the root: the tool's name and logo (a square PNG), and its interface's language
-(`language: 'es'` for Spanish). The favicon, the home-screen icons and
+(`language: 'es'` for Spanish). What's still being built is off until you turn it on there: `experimental:
+{ appStoreAssets: true }` adds App Store Assets, the store listing's screenshots made from your screens. The favicon, the home-screen icons and
 the brand color come from the logo on their own (set the color there if you want another); restart `npm run dev`
 after a change.
 

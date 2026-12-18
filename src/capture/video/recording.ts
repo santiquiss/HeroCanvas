@@ -53,6 +53,11 @@ const even = (v: number) => Math.max(2, Math.round(v / 2) * 2);
 const FIRST_FRAME_MS = 1500;
 
 export interface RecordingSession {
+  /**
+   * How it records: `element`, the device's own pixels (nothing over it shows: the fingertip stays out); `region`, the
+   * tab cropped to the device (whatever covers it is recorded too).
+   */
+  mode: 'element' | 'region';
   /** Ends it and hands the recording over (null when nothing was recorded). */
   stop: () => Promise<Recording | null>;
   /** Ends it and drops what it had. */
@@ -100,17 +105,21 @@ async function firstOfShape(reader: ReadableStreamDefaultReader<VideoFrame>, asp
 export async function startRecording(frame: HTMLElement, onTick: (seconds: number) => void, onEnd: () => void, onError: (e: unknown) => void): Promise<RecordingSession> {
   if (!canRecord()) throw new Error(t("This browser can't record the device's screen (it needs Chrome)"));
   const stream = await navigator.mediaDevices.getDisplayMedia({
-    video: { frameRate: 60 },
+    // No cursor in the picture: what's done on the screen is logged as touches, drawn only when asked (taps.ts).
+    video: { frameRate: 60, cursor: 'never' },
     audio: false,
     preferCurrentTab: true,
     selfBrowserSurface: 'include',
     surfaceSwitching: 'exclude',
   } as DisplayMediaStreamOptions);
   const track = stream.getVideoTracks()[0];
-  // What Element Capture asks of the element it records: its own stacking context and backdrop root, flat.
-  const before = { isolation: frame.style.isolation, transformStyle: frame.style.transformStyle };
+  // What Element Capture asks of the element it records: its own stacking context and backdrop root, flat. Isolation
+  // makes the stacking context only; a filter (one that changes nothing) makes the backdrop root: without it Chrome
+  // keeps sending the whole tab, and the recording falls back to Region Capture.
+  const before = { isolation: frame.style.isolation, transformStyle: frame.style.transformStyle, filter: frame.style.filter };
   frame.style.isolation = 'isolate';
   frame.style.transformStyle = 'flat';
+  frame.style.filter = 'opacity(1)';
   // The glare isn't recorded: the video draws its own on each frame, at its turn (exportVideo).
   const glare = frame.querySelector<HTMLElement>('[data-glare]');
   const glareWas = glare?.style.visibility ?? '';
@@ -121,7 +130,7 @@ export async function startRecording(frame: HTMLElement, onTick: (seconds: numbe
   };
   const reader = new MediaStreamTrackProcessor({ track }).readable.getReader();
   let first: VideoFrame | null = null;
-  let mode = 'element';
+  let mode: RecordingSession['mode'] = 'element';
   // Its own shape, not as turned on the canvas (a playing preview may have it turned as recording starts).
   const box = { width: frame.offsetWidth, height: frame.offsetHeight };
   const aspect = box.width / box.height;
@@ -221,6 +230,7 @@ export async function startRecording(frame: HTMLElement, onTick: (seconds: numbe
     if (encoder.state !== 'closed') encoder.close();
   };
   return {
+    mode,
     async stop() {
       await finish();
       if (failure) throw failure instanceof Error ? failure : new Error(String(failure));

@@ -37,6 +37,10 @@
   border-radius: var(--app-radius-xl);
   color: var(--app-text);
 }
+/* Content that pads itself (openSheet's showPadding off). */
+.bare {
+  padding: 0;
+}
 /* The content shows once the card has started to grow, and goes first when it closes. */
 .popover .popoverCard {
   opacity: 0;

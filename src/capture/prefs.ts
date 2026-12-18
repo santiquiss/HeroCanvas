@@ -128,13 +128,18 @@ export function exportBackground(prefs: CapturePrefs, alpha: boolean): string | 
   return prefs.background ?? (alpha ? null : '#ffffff');
 }
 
+/** Screen only's clip: no device to move, so it stands still, as long as what's recorded on it. */
+export const SCREEN_SEQUENCE: Sequence = { mode: 'loop', in: 'none', mid: 'still', out: 'none', inSeconds: 1, midSeconds: 6, outSeconds: 1 };
+
 /**
- * The settings a picture is made with. Screen only is the screen alone at its size, a screenshot: no shadow, no
- * fixed size or padding, no background, no crop to preview.
+ * The settings a picture or a clip is made with. Screen only is the screen alone at its size, a screenshot (or a
+ * screen recording): no shadow, no fixed size or padding, no background, no crop to preview, no motion.
  */
 export function effectivePrefs(prefs: CapturePrefs): CapturePrefs {
-  return prefs.frame === 'screen' ? { ...prefs, look: 'device', shadow: false, glare: false, crop: 'fit', padding: 0, background: null, cropPreview: false } : prefs;
+  return prefs.frame === 'screen'
+    ? { ...prefs, look: 'device', shadow: false, glare: false, crop: 'fit', padding: 0, background: null, cropPreview: false, sequence: SCREEN_SEQUENCE, motionBlur: false }
+    : prefs;
 }
 
-/** A clip is made of the device in 3D only: with Screen only there's nothing to turn, so the export is a picture. */
-export const videoOn = (prefs: Pick<CapturePrefs, 'output' | 'frame'>) => prefs.output === 'video' && prefs.frame === 'device';
+/** A clip: of the device in 3D, moving, or of the screen alone (Screen only), what an interaction recorded on it. */
+export const videoOn = (prefs: Pick<CapturePrefs, 'output'>) => prefs.output === 'video';

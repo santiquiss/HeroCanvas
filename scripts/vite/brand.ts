@@ -30,6 +30,9 @@ export interface HeroCanvasConfig {
    *  proposals/), each other in a folder of its own and at /<id>/, sharing what `shares` names. The toolbar's menu goes
    *  from one to another. Unset: the one app at the root. */
   projects?: ProjectConfig[];
+  /** Parts of HeroCanvas still being built, off unless turned on here. `appStoreAssets`: the App Store Assets mode
+   *  (the store listing's screenshots, made from the prototype's screens), marked Experimental in the rail. */
+  experimental?: { appStoreAssets?: boolean };
 }
 
 type RGB = [number, number, number];

@@ -101,8 +101,9 @@ export function CapturePanel(p: CapturePanelProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const format = FORMATS.find((f) => f.id === prefs.format)!;
-  // A clip only of the device in 3D (videoOn): Screen only exports a picture whatever was chosen.
+  // A clip (videoOn): of the device in 3D, or of the screen alone (Screen only: what's recorded on it, standing still).
   const video = videoOn(prefs);
+  const clipPrefs = effectivePrefs(prefs);
   // The containers this browser records (MP4 first); the chosen one if it can, else the first.
   const containers = VIDEO_CONTAINERS.filter((c) => recordableMime(c.id));
   const container = containers.find((c) => c.id === prefs.videoContainer) ?? containers[0];
@@ -145,15 +146,15 @@ export function CapturePanel(p: CapturePanelProps) {
     onHold?.('export', busy);
     return () => onHold?.('export', false);
   }, [video, busy, onHold]);
-  const videoOpts = useMemo(() => videoOptionsOf(prefs, bare, drawLight, playedLength(recorded, prefs.playbackSpeed), p.tilt), [prefs, bare, drawLight, recorded, p.tilt]);
+  const videoOpts = useMemo(() => videoOptionsOf(clipPrefs, bare, drawLight, playedLength(recorded, prefs.playbackSpeed), p.tilt), [prefs, bare, drawLight, recorded, p.tilt]);
   const recState = p.interaction.state;
   const recordable = canRecord();
   // The clip's size: the canvas's plan (SimulatorShell), which is the clip's in video mode.
   const videoPixels = video ? p.pixels : null;
   const videoSize = videoOpts.crop === 'custom' ? `-${videoPixels?.[0]}x${videoPixels?.[1]}` : `@${prefs.scale}x`;
-  const videoFile = `${p.name}-${sequenceName(prefs.sequence)}${videoSize}-${prefs.fps}fps.${container?.id ?? 'mp4'}`;
-  // Motion blur is drawn frame by frame (MP4): WebM records in real time and can't afford it.
-  const blurs = container?.id === 'mp4';
+  const videoFile = `${p.name}-${bare ? 'screen' : sequenceName(prefs.sequence)}${videoSize}-${prefs.fps}fps.${container?.id ?? 'mp4'}`;
+  // Motion blur is drawn frame by frame (MP4): WebM records in real time and can't afford it. Screen only doesn't move.
+  const blurs = container?.id === 'mp4' && !bare;
   const record = () =>
     run(async () => {
       if (!container) throw new Error(t("This browser doesn't record video"));
@@ -171,7 +172,7 @@ export function CapturePanel(p: CapturePanelProps) {
           color: drawColor,
           background: bgNow,
           // The glare as the canvas shows it, drawn on each frame at its turn.
-          glare: prefs.glare ? { light: lightSide(drawLight), strength: prefs.glareStrength, side: prefs.glareSide, softness: prefs.glareSoftness } : null,
+          glare: clipPrefs.glare ? { light: lightSide(drawLight), strength: prefs.glareStrength, side: prefs.glareSide, softness: prefs.glareSoftness } : null,
         },
         setProgress,
         recorded ? { rec: recorded, touches: prefs.showTouches, speed: prefs.playbackSpeed } : null,
@@ -205,9 +206,8 @@ export function CapturePanel(p: CapturePanelProps) {
       {/* Resized as the right panel it replaces: the same width, the same limits. */}
       <ResizeEdge side="right" width={p.width} onWidth={p.onWidth} />
       {/* Picture or video: the first choice, since it changes what the rest sets (an angle or a motion); pinned at
-          the top as Export is at the bottom, whatever the panel scrolls to. Only the device in 3D moves: with Screen
-          only there's no choice to make. */}
-      {!bare && (
+          the top as Export is at the bottom, whatever the panel scrolls to. Screen only too: its video is what's
+          recorded on it. */}
         <div className={styles.header}>
           <div className={`${styles.showRow} ${styles.modes}`}>
             {(
@@ -223,7 +223,6 @@ export function CapturePanel(p: CapturePanelProps) {
             ))}
           </div>
         </div>
-      )}
       <div className={panel.body}>
         {PERSONAS.length > 0 && (
           <section className={panel.section}>
@@ -260,22 +259,21 @@ export function CapturePanel(p: CapturePanelProps) {
             </select>
             <Icon name="expand_more" size={16} />
           </label>
-          {/* 3D device or Screen only: a picture's choice; a video is of the 3D device alone. */}
-          {!video && (
+          {/* 3D device or Screen only, a picture's or a clip's (Screen only's clip: what's recorded on it). A recording
+              is of the frame as it was, so it keeps the one it was made with. */}
           <div className={styles.showRow}>
             {(
               [
                 ['device', t('3D device'), 'deployed_code', t('The device in 3D: its frame and body, turned, lit, with a shadow')],
-                ['screen', t('Screen only'), 'crop_portrait', t('Its screen alone, square, no frame: what a screenshot would be')],
+                ['screen', t('Screen only'), 'crop_portrait', t('Its screen alone, square, no frame: what a screenshot (or a screen recording) would be')],
               ] as const
             ).map(([v, label, icon, title]) => (
-              <button key={v} className={`${styles.showBtn} ${prefs.frame === v ? styles.on : ''}`} onClick={() => setPrefs({ frame: v })} title={title}>
+              <button key={v} className={`${styles.showBtn} ${prefs.frame === v ? styles.on : ''}`} onClick={() => setPrefs({ frame: v })} title={title} disabled={deviceLocked && prefs.frame !== v}>
                 <Icon name={icon} size={18} />
                 <span>{label}</span>
               </button>
             ))}
           </div>
-          )}
           {p.device.displays.length > 1 && (
             <div className={styles.pair}>
               {foldOf(p.device) ? (
@@ -370,7 +368,6 @@ export function CapturePanel(p: CapturePanelProps) {
                 <span className={styles.label}>{t('Playback speed')}</span>
                 <Seg value={prefs.playbackSpeed} options={PLAYBACK_SPEEDS.map((v) => [v, `${v}x`] as [PlaybackSpeed, string])} onChange={(playbackSpeed) => setPrefs({ playbackSpeed })} />
               </div>
-              <Toggle label={t('Show touches')} checked={prefs.showTouches} onChange={(showTouches) => setPrefs({ showTouches })} title={t('A circle where each finger touches, over the recording')} />
               </>
             ) : (
               <p className={styles.hint}>
@@ -379,10 +376,12 @@ export function CapturePanel(p: CapturePanelProps) {
                   : t('Use the prototype on the canvas while it records: tap, swipe, navigate; press Esc to stop. Chrome asks for permission to record the tab.')}
               </p>
             )}
+            {/* Before recording too: whether the video shows where each finger touched (drawn over it on export). */}
+            <Toggle label={t('Show touches')} checked={prefs.showTouches} onChange={(showTouches) => setPrefs({ showTouches })} title={t('A circle where each finger touches, over the recording')} />
           </section>
         )}
 
-        {video && (
+        {video && !bare && (
           <section className={panel.section}>
             <div className={panel.sectionTitle}>
               <span>{t('Motion')}</span>
@@ -490,6 +489,7 @@ export function CapturePanel(p: CapturePanelProps) {
                 <span className={styles.label}>{t('Frames')}</span>
                 <Seg value={prefs.fps} options={[[30, '30 fps'], [60, '60 fps']]} onChange={(v) => setPrefs({ fps: v })} />
               </div>
+{!bare && (
               <Toggle
                 label={t('Motion blur')}
                 checked={blurs && prefs.motionBlur}
@@ -497,6 +497,7 @@ export function CapturePanel(p: CapturePanelProps) {
                 onChange={(motionBlur) => setPrefs({ motionBlur })}
                 title={blurs ? t('Each frame blends the motion of its instant, as a camera does: the turn looks continuous') : t('MP4 only: WebM records in real time')}
               />
+              )}
             </>
           )}
           {!video && prefs.format !== 'png' && (
@@ -536,7 +537,7 @@ export function CapturePanel(p: CapturePanelProps) {
               ? container
                 ? late > 0
                   ? plural(late, '{n} frame came out late: the video may stutter. Try a smaller scale.', '{n} frames came out late: the video may stutter. Try a smaller scale.')
-                  : `${videoFile} · ${videoPixels![0]} × ${videoPixels![1]} px · ${(playedLength(recorded, prefs.playbackSpeed) ?? sequenceDuration(prefs.sequence)).toFixed(1).replace(/\.0$/, '')} s`
+                  : `${videoFile} · ${videoPixels![0]} × ${videoPixels![1]} px · ${(playedLength(recorded, prefs.playbackSpeed) ?? sequenceDuration(clipPrefs.sequence)).toFixed(1).replace(/\.0$/, '')} s`
                 : t("This browser doesn't record video")
               : `${file} · ${p.pixels[0]} × ${p.pixels[1]} px`}
         </p>

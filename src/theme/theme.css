@@ -5,6 +5,12 @@
   --sf: var(--app-surface);
   --tx: var(--app-text);
 }
+/* A part of a screen pinned to the other theme (data-theme on it, as Flutter's Theme around a widget: a card that's
+   always light on an always-dark background). Its tokens switch with the theme's blocks, but the text color the
+   screen set was resolved in the screen's theme, and inherits so: set again from its own. */
+[data-theme] [data-theme] {
+  color: var(--tx);
+}
 [data-theme='light'] {
   --glass-fill: rgba(255, 255, 255, 0.62);
   --glass-backdrop: blur(20px) saturate(180%) brightness(1.08);

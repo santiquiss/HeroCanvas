@@ -941,7 +941,17 @@ function SheetFrameOf({ layout: L, screen, s, open, closeSheet, dismiss }: { lay
     );
   if (anchor && as === 'popover')
     return (
-      <KitPopover anchor={anchor} bounds={{ w: L.vw, h: L.vh }} open={open} onClose={dismiss} topInset={topInset} side={s.popoverSide}>
+      <KitPopover
+        anchor={anchor}
+        bounds={{ w: L.vw, h: L.vh }}
+        open={open}
+        onClose={dismiss}
+        topInset={topInset}
+        side={s.popoverSide}
+        width={s.popoverWidth}
+        label={s.popoverLabel}
+        showPadding={s.showPadding}
+      >
         {body()}
       </KitPopover>
     );

@@ -7,7 +7,7 @@ import { dropRecording, startRecording, type Recording, type RecordingSession } 
 export type RecordingState =
   | { status: 'idle'; error?: string }
   | { status: 'starting' }
-  | { status: 'recording'; seconds: number }
+  | { status: 'recording'; seconds: number; mode: RecordingSession['mode'] }
   | { status: 'ready'; recording: Recording };
 
 export interface InteractionRecording {
@@ -16,6 +16,8 @@ export interface InteractionRecording {
   recording: Recording | null;
   /** Recording now (or asking to): the canvas holds the device facing you. */
   active: boolean;
+  /** Recording the tab cropped to the device (Region Capture): what covers it, the fingertip too, is recorded. */
+  cropped: boolean;
   start: (frame: HTMLElement) => void;
   stop: () => void;
   discard: () => void;
@@ -25,6 +27,7 @@ export function useRecording(): InteractionRecording {
   const [state, setState] = useState<RecordingState>({ status: 'idle' });
   const session = useRef<RecordingSession | null>(null);
   const shown = useRef(-1);
+  const mode = useRef<RecordingSession['mode']>('element');
 
   const stop = useCallback(() => {
     const s = session.current;
@@ -47,7 +50,7 @@ export function useRecording(): InteractionRecording {
           const tenths = Math.floor(seconds * 10);
           if (tenths === shown.current) return;
           shown.current = tenths;
-          setState({ status: 'recording', seconds: tenths / 10 });
+          setState({ status: 'recording', seconds: tenths / 10, mode: mode.current });
         },
         stop,
         // Broken on the way (the encoder, the stream): end it and say why.
@@ -59,7 +62,8 @@ export function useRecording(): InteractionRecording {
       ).then(
         (s) => {
           session.current = s;
-          setState({ status: 'recording', seconds: 0 });
+          mode.current = s.mode;
+          setState({ status: 'recording', seconds: 0, mode: s.mode });
         },
         // Declining the browser's prompt isn't an error worth a message.
         (e) => setState({ status: 'idle', error: e instanceof DOMException && e.name === 'NotAllowedError' ? undefined : e instanceof Error ? e.message : String(e) }),
@@ -96,6 +100,7 @@ export function useRecording(): InteractionRecording {
     state,
     recording: state.status === 'ready' ? state.recording : null,
     active: state.status === 'starting' || state.status === 'recording',
+    cropped: state.status === 'recording' && state.mode === 'region',
     start,
     stop,
     discard,

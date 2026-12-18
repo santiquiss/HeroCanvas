@@ -131,8 +131,8 @@ export function useColumnBar(title: string, { back, actions = [] }: { back?: { i
 /** Where the column's controls start: under the corner status, 8 below it. */
 const columnBarTop = (L: Pick<Layout, 'statusTop' | 'cornerStatus'>) => (L.cornerStatus === 'vertical' ? L.statusTop + CORNER_STATUS.vertical.h + 8 : 24);
 
-/** A control (40) and the space between two. */
-const CONTROL = 40;
+/** A control (iOS's 44 pt button, as the column's bar draws it) and the space between two. */
+const CONTROL = 44;
 const GAP = 8;
 /** Between the toolbar and the column's navigation: Apple's space between the top and the bottom bars' items. */
 const NAV_GAP = 16;

@@ -144,6 +144,18 @@
   color: var(--ui-on-strong);
 }
 
+/* A mode still being built, beside its menus. */
+.experimental {
+  flex: none;
+  padding: 2px 7px;
+  border: 1px solid var(--ui-line-strong);
+  border-radius: 999px;
+  color: var(--ui-text-muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
 .spacer {
   flex: 1;
 }

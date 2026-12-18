@@ -20,10 +20,17 @@ const FRICTION = 0.95;
 
 /**
  * `frame`: the scaled device frame; its first child is the screen. `scale` and `rotated` (rotation-locked frame,
- * turned 90°) map mouse movement to device points.
+ * turned 90°) map mouse movement to device points. `unseen`: the fingertip works (drag to scroll) but isn't drawn,
+ * and no cursor either: while Capture records the tab cropped to the device (Region Capture), whatever covers the
+ * device is recorded with it; the touches are logged apart.
  */
-export function TouchPointer({ frame, enabled, scale, rotated }: { frame: HTMLElement | null; enabled: boolean; scale: number; rotated: boolean }) {
+export function TouchPointer({ frame, enabled, scale, rotated, unseen = false }: { frame: HTMLElement | null; enabled: boolean; scale: number; rotated: boolean; unseen?: boolean }) {
   const tip = useRef<HTMLDivElement>(null);
+  const hide = useRef(unseen);
+  hide.current = unseen;
+  useEffect(() => {
+    if (unseen && tip.current) tip.current.style.opacity = '0';
+  }, [unseen]);
 
   useEffect(() => {
     const dot = tip.current;
@@ -43,7 +50,8 @@ export function TouchPointer({ frame, enabled, scale, rotated }: { frame: HTMLEl
 
     // Writes only what changed: with many frames (All devices) most pointers stay hidden and touch nothing.
     let visible = false;
-    const show = (e: PointerEvent, on: boolean) => {
+    const show = (e: PointerEvent, shown: boolean) => {
+      const on = shown && !hide.current;
       if (on !== visible) {
         visible = on;
         dot.style.opacity = on ? '1' : '0';

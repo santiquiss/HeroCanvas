@@ -13,6 +13,9 @@ declare const __HC_TEAM__: { name: string; slack: string }[];
 /** Guest links (herocanvas.config.ts `share`): the production site's address, and the team's own views. */
 declare const __HC_SHARE__: { url: string | null; profiles: Record<string, import('./share/profiles').ViewProfile> };
 
+/** Parts of HeroCanvas still being built, turned on by the copy (herocanvas.config.ts `experimental`). */
+declare const __HC_EXPERIMENTAL__: { appStoreAssets: boolean };
+
 /** The tool's brand colors (scripts/vite/brand.ts). */
 declare module 'virtual:hc-brand.css';
 

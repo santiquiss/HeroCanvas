@@ -6,6 +6,32 @@ HeroCanvas's own versions (`src/version.json`, in the toolbar's ⓘ); each relea
 While in 0.x: the minor number (0.**Y**.0) goes up for new features or architecture changes; the patch number
 (0.Y.**Z**) for fixes, polish and small additions.
 
+## 0.60.0 — 2026-12-18
+
+- **App Store Assets, experimental** (`src/store`, `#/app-store-assets`): a mode for the store listing's screenshots,
+  made from the prototype's screens at every store size and in every language of the app: each screenshot's layers
+  (the device, its screen, texts, images, groups as rows and stacks) edited on the canvas, their values per size,
+  listing proposals beside the Live listing, comments on the screenshots, a Preview of the listing as the App Store
+  shows it, and **Export**, a zip at the store's pixels, made in the browser. Kept in the app's `store-assets.json`.
+  **Off unless a copy turns it on**: `experimental: { appStoreAssets: true }` in `herocanvas.config.ts`; then it's in
+  the rail, marked Experimental in its tooltip and in the toolbar. Off, its address is a page like any other.
+- **The system's health permission sheet** (`SystemHealthAccess`, from `herocanvas`): iOS's Health Access and
+  Android's Health Connect, as an app asks for steps, weight or workouts.
+- **Capture records the screen alone too** (Screen only, still), and the fingertip stays out of the clip while it
+  records; the touches are logged apart.
+- **A walkthrough step can go on from the one before** (`continues: true`): opened from its arrow, nothing on screen
+  starts over; from a link, the steps before are replayed first. Its marks end just outside what they point at.
+- **A popover's own width, label and padding** (Popover `width`, `label`, `showPadding`, and the same on a sheet shown
+  as a popover); a part of a screen can be pinned to the other theme (`data-theme` on it).
+- The iPhone Duo column's controls at iOS's 44 pt.
+
+**Contract**
+
+- `herocanvas.config.ts` takes `experimental: { appStoreAssets?: boolean }` (off by default). With it on, the mode
+  reads and writes `app/store-assets.json` and its images in `public/assets/store/`; nothing to adapt otherwise.
+- `herocanvas` exports `SystemHealthAccess` (with `HealthDataType`, `SystemHealthAccessProps`). `WalkStep` takes
+  `continues?: boolean`. Both optional: nothing to adapt.
+
 ## 0.59.0 — 2026-12-18
 
 - **The right panel by what each thing changes: Screen and User**, instead of Page and Scenarios. **Screen** is the

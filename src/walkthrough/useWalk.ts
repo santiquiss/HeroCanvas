@@ -63,27 +63,51 @@ export function useWalk() {
   const open = useCallback(
     (step: FlatStep) => {
       const mine = ++walk.run;
-      walk.applied = step.id;
-      window.dispatchEvent(new Event(RESET_APP_EVENT));
-      // The page from its own state alone: what the prototype was left at (another day picked, a flow's step, a
-      // scenario, the side panel open: the Coach) is put back to its default unless the step says otherwise.
-      // Every page's, not only this one's: a page under it (the Dashboard under a paywall) reads its own too.
-      const defs = Object.values(nav.pages);
-      const keys = [...defs.flatMap((d) => [...(d.state ?? []), ...(d.controls ?? []).map((c) => c.param)]), ...APP_CONTROLS.map((c) => c.param), ...(SIDE_PANEL_PARAM ? [SIDE_PANEL_PARAM] : [])];
-      const cleared = Object.fromEntries(keys.map((k) => [k, null]));
-      nav.open(step.place.page, step.place.params ?? {}, { ...cleared, ...step.place.state, [WALK_PARAM]: step.id });
-      // Busy until the step is still: its actions done, and what it points at first scrolled into view.
-      setStatus({ busy: true, missing: null });
       const cancelled = () => mine !== walk.run;
+      const at = steps.findIndex((s) => s.id === step.id);
+      const before = steps[at - 1];
+      const goesOn = (s: FlatStep | undefined, i: number) => !!s?.continues && i > 0 && steps[i - 1].story === s.story;
+      // Its steps from the one that starts over: itself, or the steps it goes on from.
+      let from = at;
+      while (goesOn(steps[from], from)) from--;
+      // Straight on from the step before (its arrow): only this step's state and actions, nothing starts over.
+      const fromBefore = goesOn(step, at) && walk.applied === before?.id;
+      const chain = fromBefore ? [step] : steps.slice(from, at + 1);
+      walk.applied = step.id;
+      setStatus({ busy: true, missing: null });
+      if (fromBefore) patch({ ...step.place.state, [WALK_PARAM]: step.id });
+      else {
+        window.dispatchEvent(new Event(RESET_APP_EVENT));
+        // The page from its own state alone: what the prototype was left at (another day picked, a flow's step, a
+        // scenario, the side panel open: the Coach) is put back to its default unless the step says otherwise.
+        // Every page's, not only this one's: a page under it (the Dashboard under a paywall) reads its own too.
+        const defs = Object.values(nav.pages);
+        const keys = [...defs.flatMap((d) => [...(d.state ?? []), ...(d.controls ?? []).map((c) => c.param)]), ...APP_CONTROLS.map((c) => c.param), ...(SIDE_PANEL_PARAM ? [SIDE_PANEL_PARAM] : [])];
+        const cleared = Object.fromEntries(keys.map((k) => [k, null]));
+        const first = chain[0];
+        nav.open(first.place.page, first.place.params ?? {}, { ...cleared, ...first.place.state, [WALK_PARAM]: step.id });
+      }
+      // Busy until the step is still: its actions done (and those of the steps it goes on from), and what it points at
+      // first scrolled into view.
       window.setTimeout(async () => {
-        const failed = step.actions?.length ? await runActions(step.actions, cancelled) : null;
-        if (cancelled()) return;
-        // What the step points at, in view: a row under the fold, or under the keyboard, scrolled to as a person would.
+        let failed: { step: FlatStep; i: number } | null = null;
+        for (const [k, s] of chain.entries()) {
+          if (k > 0 && !fromBefore) {
+            patch(s.place.state ?? {});
+            await new Promise((r) => window.setTimeout(r, SETTLE_MS));
+          }
+          const i = s.actions?.length ? await runActions(s.actions, cancelled) : null;
+          if (cancelled()) return;
+          if (i !== null) {
+            failed = { step: s, i };
+            break;
+          }
+        }
         if (failed === null && step.marks?.length) await followMarks(step.marks, cancelled, SETTLE_MS * 4);
-        if (!cancelled()) setStatus({ busy: false, missing: failed === null ? null : actionTarget(step.actions![failed]) });
-      }, SETTLE_MS);
+        if (!cancelled()) setStatus({ busy: false, missing: failed === null ? null : actionTarget(failed.step.actions![failed.i]) });
+      }, fromBefore ? 0 : SETTLE_MS);
     },
-    [nav],
+    [nav, steps, patch],
   );
   const stop = () => {
     walk.run++;

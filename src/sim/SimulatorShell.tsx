@@ -4,12 +4,13 @@ import { systemBack } from './back';
 import { schemeIn } from './appThemes';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router';
-import { deviceGroup, findDevice, findDisplay, keepsLandscape, landAfterSwitch } from '../devices/devices';
+import { deviceGroup, findDevice, findDisplay, keepsLandscape, landAfterSwitch, type Display } from '../devices/devices';
 import { DesignProvider, useDesign, useDesignRoot } from '../design/DesignContext';
 import { SelectionInUrl } from '../design/SelectionInUrl';
 import { Gallery } from '../gallery/Gallery';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { FlowView } from '../flow/FlowView';
+import { StoreAssets } from '../store/StoreAssets';
 import { About } from './About';
 import { useMode, useRememberMode, useSetMode, type Mode } from './modes';
 import { useNavRoot } from '../nav/context';
@@ -165,6 +166,9 @@ function DesignerShell() {
       computeLayout({ display, land, supported: supportsLandscape(pageId ? landscapeFor(pageId, def(pageId), cfg) : pageLandscape, device, display), detailOpen: open, video, ...design }),
     [device, display, land, def, cfg, pageLandscape, video, design],
   );
+  // App Store Assets: a page on a store size's display, portrait, with the design on screen (a proposal's rail). The
+  // mode draws it framed, or the screen alone (screenOnly).
+  const storeLayout = useCallback((d: Display, open: boolean) => computeLayout({ display: d, land: false, supported: true, detailOpen: open, ...design }), [design]);
   const layout = useMemo(
     () => computeLayout({ display, land, supported, detailOpen, video, ...design }),
     [display, land, supported, detailOpen, video, design],
@@ -208,9 +212,11 @@ function DesignerShell() {
     () => (recorded?.preview ? { url: recorded.preview, taps: recorded.taps, touches: capPrefs.showTouches, speed: capPrefs.playbackSpeed } : null),
     [recorded, capPrefs.showTouches, capPrefs.playbackSpeed],
   );
+  // The clip's motion: the chosen one, or Screen only's (it stands still).
+  const capSeq = effectivePrefs(capPrefs).sequence;
   const capPlay =
-    capture && videoOn(capPrefs) && !interaction.active && (!isStill(capPrefs.sequence) || playScreen)
-      ? { sequence: capPrefs.sequence, rest: tilt, duration: playedLength(recorded, capPrefs.playbackSpeed) ?? sequenceDuration(capPrefs.sequence), screen: playScreen }
+    capture && videoOn(capPrefs) && !interaction.active && (!isStill(capSeq) || playScreen)
+      ? { sequence: capSeq, rest: tilt, duration: playedLength(recorded, capPrefs.playbackSpeed) ?? sequenceDuration(capSeq), screen: playScreen }
       : null;
   // One object while nothing changes: the canvas redraws the body when it does.
   const finishLook = useMemo(
@@ -230,7 +236,7 @@ function DesignerShell() {
   // Screen only: the screen as its own frame, facing you, no shadow (nothing to cast one).
   const bare = capture && capPrefs.frame === 'screen';
   const shownLayout = useMemo(() => (bare ? screenOnly(layout) : layout), [bare, layout]);
-  const videoSeq = capture && videoOn(capPrefs) ? capPrefs.sequence : null;
+  const videoSeq = capture && videoOn(capPrefs) ? capSeq : null;
   // A video's canvas rests on the clip's first frame (the motion turns it from there); a picture's, on its angle.
   const videoStart = useMemo(() => (videoSeq ? sequenceMotion(videoSeq, sequenceDuration(videoSeq), tilt).at(0) : null), [videoSeq, tilt]);
   // Recording faces the device, so the recorded screen is straight (the motion turns it on export).
@@ -239,7 +245,7 @@ function DesignerShell() {
   // In video mode the crop is the clip's (every turn of its motion fits), not the picture's at this angle.
   const capVideo = capture && videoOn(capPrefs);
   // The custom angle with nothing around it: the device stands where you turn it, by hand as a picture's (its crop follows).
-  const holdsAngle = capVideo && capPrefs.sequence.mid === 'angle' && loopsAlone(capPrefs.sequence);
+  const holdsAngle = capVideo && capSeq.mid === 'angle' && loopsAlone(capSeq);
   const capPlan = useMemo(
     () =>
       !capture
@@ -390,6 +396,10 @@ function DesignerShell() {
               <ErrorBoundary label={t('Gallery')} fill resetKey={location.pathname + location.search}>
                 <Gallery />
               </ErrorBoundary>
+            ) : mode === 'store' ? (
+              <ErrorBoundary label={t('App Store Assets')} fill resetKey={location.search}>
+                <StoreAssets layoutFor={storeLayout} />
+              </ErrorBoundary>
             ) : mode === 'flow' ? (
               <ErrorBoundary label={t('Flow')} fill resetKey={location.search}>
                 <FlowView makeLayout={makeLayout} />
@@ -433,7 +443,7 @@ function DesignerShell() {
                   }}
                 >
                   {capture ? (
-                    <CaptureStage frame={frameEl} layout={shownLayout} scale={scale} tilt={shownTilt} color={bodyColor} spec={bodySpec} light={look} prefs={shownPrefs} center={capCenter} onTilt={setTilt} play={capPlay} paused={previewHeld} crop={capVideo && !holdsAngle ? capBox : null} turnable={capVideo && capPrefs.sequence.mid === 'angle'}>
+                    <CaptureStage frame={frameEl} layout={shownLayout} scale={scale} tilt={shownTilt} color={bodyColor} spec={bodySpec} light={look} prefs={shownPrefs} center={capCenter} onTilt={setTilt} play={capPlay} paused={previewHeld} crop={capVideo && !holdsAngle ? capBox : null} turnable={capVideo && capSeq.mid === 'angle'}>
                       {frameNode}
                     </CaptureStage>
                   ) : (
@@ -469,7 +479,7 @@ function DesignerShell() {
                     </span>
                   ))}
                 </div>
-                <StageTouch frame={frameEl} scale={scale} rotated={shownLayout.rotLocked} mouse={shownLayout.os === 'web'} />
+                <StageTouch frame={frameEl} scale={scale} rotated={shownLayout.rotLocked} mouse={shownLayout.os === 'web'} unseen={capture && interaction.cropped} />
               </div>
             )}
             {mode === 'prototype' && (
@@ -592,12 +602,13 @@ function RevealComment({ update }: { update: (p: Partial<PanelPrefs>) => void })
 
 /**
  * The touch pointer, in the prototype outside Inspect and comment mode (they keep their cursor and click instead); a
- * browser window (`mouse`) keeps the mouse's own, with its hover.
+ * browser window (`mouse`) keeps the mouse's own, with its hover. `unseen` while Capture records the tab cropped to
+ * the device (the fingertip would be in the video).
  */
-function StageTouch({ frame, scale, rotated, mouse }: { frame: HTMLElement | null; scale: number; rotated: boolean; mouse: boolean }) {
+function StageTouch({ frame, scale, rotated, mouse, unseen }: { frame: HTMLElement | null; scale: number; rotated: boolean; mouse: boolean; unseen: boolean }) {
   const { inspect } = useDesignRoot();
   const { commenting } = useCommentsUi();
-  return <TouchPointer frame={frame} enabled={!inspect && !commenting && !mouse} scale={scale} rotated={rotated} />;
+  return <TouchPointer frame={frame} enabled={!inspect && !commenting && !mouse} scale={scale} rotated={rotated} unseen={unseen} />;
 }
 
 /**

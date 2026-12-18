@@ -1,6 +1,6 @@
 // The walkthrough beside the screen: the open step's numbered marks, each outside the device, level with what it
-// points at, with a line that ends in a small dot just inside its near edge (the control's or the component's, not
-// the text in it). Nothing else is drawn on the app. In the color of Highlight changes, over everything in the canvas
+// points at, with a line that ends in a small dot just outside its near edge (the control's or the component's, not
+// the text in it), so neither covers what it shows. Nothing else is drawn on the app. In the color of Highlight changes, over everything in the canvas
 // and under everything outside it (the toolbar's menus, the panels): in the canvas's own layer, clipped to it. On the
 // selected device only (in a set, the last one touched): the others stay clean, and show the same state. And the two other
 // ways of going on. ← and → open the step before or after. A tap on what the step marks as its next goes to the next
@@ -36,8 +36,8 @@ const APART = 28;
 const GAP = 8;
 /** After a tap that goes on: once the app has taken it and the address has settled. */
 const ADVANCE_MS = 180;
-/** How far the line goes into what it points at, and its end's radius. */
-const INTO = 6;
+/** How far before what it points at the line ends (outside it: it covers nothing of it), and its end's radius. */
+const SHORT = 5;
 const DOT = 3;
 
 export function WalkMarks() {
@@ -193,7 +193,7 @@ export function WalkMarks() {
           // From the number's inner edge to the near edge of what it points at, at its middle.
           const fromX = p.side === 'left' ? p.bx + BADGE : p.bx;
           const fromY = p.by + BADGE / 2;
-          const toX = p.side === 'left' ? p.x + INTO : p.x + p.w - INTO;
+          const toX = p.side === 'left' ? p.x - SHORT : p.x + p.w + SHORT;
           const toY = p.y + p.h / 2;
           return (
             <g key={p.n} className={styles.line}>

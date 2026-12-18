@@ -136,6 +136,13 @@ export interface WalkStep {
    */
   actions?: WalkAction[];
   marks?: WalkMark[];
+  /**
+   * It goes on from the step before, in the same story: opened from that one (its arrow), the prototype stays as it was
+   * and only this step's state (`place.state`) and actions are applied, so nothing on screen starts over (a scale that
+   * was waiting gets its food: the card stays on). Opened from anywhere else (a link, the list), the steps it goes on
+   * from are replayed first. Its `place.page` and `params` are the step before's.
+   */
+  continues?: boolean;
 }
 
 /**

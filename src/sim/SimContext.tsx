@@ -30,6 +30,7 @@ export interface SheetSpec {
   id?: string;
   layout?: SheetLayout;
   width?: SheetWidth;
+  /** Its content padded (Sheet `showPadding`, and as a popover, Popover `showPadding`); off for content that pads itself. */
   showPadding?: boolean;
   /** The panel's background (Sheet `surface`): the page's, for lists and cards (menus and filters), instead of the sheet surface. */
   surface?: 'page';
@@ -63,6 +64,10 @@ export interface SheetSpec {
   dropdownAlign?: DropDownAlign;
   /** As a popover, the side of its control it opens on (Popover `side`); none: by where the control is. */
   popoverSide?: 'left' | 'right' | 'top' | 'bottom';
+  /** As a popover, its width (Popover `width`): content as wide as it's laid out; none: the kit's. */
+  popoverWidth?: number;
+  /** As a popover, what a screen reader names it (Popover `label`). */
+  popoverLabel?: string;
   /** Runs after the sheet closes (shim, or `close`). */
   onClose?: () => void;
 }

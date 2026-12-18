@@ -28,6 +28,10 @@ export interface PopoverProps {
    * control is (below one in the top band, else away from the nearer edge).
    */
   side?: 'left' | 'right' | 'top' | 'bottom';
+  /** What a screen reader names it. */
+  label?: string;
+  /** Its content padded as a sheet's (default); off for content that pads itself. */
+  showPadding?: boolean;
   children?: ReactNode;
 }
 
@@ -67,7 +71,7 @@ function popoverPath(w: number, h: number, edge: 'top' | 'right' | 'bottom' | 'l
   return d + ` L${p(0, r)} A${r} ${r} 0 0 1 ${p(r, 0)} Z`;
 }
 
-export function Popover({ anchor, bounds, open = true, onClose, width = 378, topInset = 0, side: askedSide, children }: PopoverProps) {
+export function Popover({ anchor, bounds, open = true, onClose, width = 378, topInset = 0, side: askedSide, label, showPadding = true, children }: PopoverProps) {
   const mf = useComponent('Popover', { width });
   const [mounted, setMounted] = useState(open);
   useEffect(() => {
@@ -164,7 +168,13 @@ export function Popover({ anchor, bounds, open = true, onClose, width = 378, top
           <path d={d} fill="var(--app-page)" />
           <path d={d} fill="none" stroke="var(--app-border)" strokeWidth="1" />
         </svg>
-        <div ref={card} className={styles.popoverCard} style={{ maxHeight: side === 'bottom' ? bounds.h - EDGE - top : bounds.h - 2 * EDGE - topInset, pointerEvents: 'auto' }}>
+        <div
+          ref={card}
+          role="dialog"
+          aria-label={label}
+          className={`${styles.popoverCard} ${showPadding ? '' : styles.bare}`}
+          style={{ maxHeight: side === 'bottom' ? bounds.h - EDGE - top : bounds.h - 2 * EDGE - topInset, pointerEvents: 'auto' }}
+        >
           {children}
         </div>
       </div>

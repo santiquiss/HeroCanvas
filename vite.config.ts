@@ -56,6 +56,8 @@ function projectConfig(project: Project): UserConfig {
       __HC_TEAM__: JSON.stringify(process.env.VITEST ? [] : (hc.comments?.team ?? [])),
       // Guest links (src/share): where they're made, and the views they can open (the tests see HeroCanvas's own).
       __HC_SHARE__: JSON.stringify({ url: process.env.VITEST ? null : (hc.share?.url ?? null), profiles: process.env.VITEST ? {} : (hc.share?.profiles ?? {}) }),
+      // Parts still being built, on only where the copy turns them on (`experimental`); the tests try them all.
+      __HC_EXPERIMENTAL__: JSON.stringify({ appStoreAssets: process.env.VITEST ? true : !!hc.experimental?.appStoreAssets }),
       __BUILD_ID__: JSON.stringify(String(Date.now())),
     },
     // `npm test`: the logic's unit tests (and the scripts': npm run shot's arguments) and the smoke test (every page, every story renders), in a DOM of happy-dom.

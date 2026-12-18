@@ -1,0 +1,292 @@
+/* The system's health permission sheet (iOS Health Access, Android Health Connect): the system's colors and type, not
+   the app's tokens. Over the app's sheets (90) and under the system chrome (95), as the photo picker. */
+.root {
+  position: absolute;
+  inset: 0;
+  z-index: 92;
+  --sys-bg: #f2f2f7;
+  --sys-group: #ffffff;
+  --sys-fg: #000000;
+  --sys-fg2: rgba(60, 60, 67, 0.6);
+  --sys-sep: rgba(60, 60, 67, 0.29);
+  --sys-tint: #007aff;
+  --sys-on: #34c759;
+  --sys-off: rgba(120, 120, 128, 0.16);
+}
+:global([data-theme='dark']) .root {
+  --sys-bg: #1c1c1e;
+  --sys-group: #2c2c2e;
+  --sys-fg: #ffffff;
+  --sys-fg2: rgba(235, 235, 245, 0.6);
+  --sys-sep: rgba(84, 84, 88, 0.65);
+  --sys-tint: #0a84ff;
+  --sys-on: #30d158;
+  --sys-off: rgba(120, 120, 128, 0.32);
+}
+.android {
+  --sys-bg: #f8f9fc;
+  --sys-group: #ffffff;
+  --sys-tint: #3f5f91;
+  --sys-on: #3f5f91;
+  --sys-off: #e1e3ea;
+}
+:global([data-theme='dark']) .android {
+  --sys-bg: #111318;
+  --sys-group: #1d2024;
+  --sys-tint: #a8c8ff;
+  --sys-on: #a8c8ff;
+  --sys-off: #323538;
+}
+
+.shim {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  transition: opacity 340ms ease;
+}
+.sheet {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  background: var(--sys-bg);
+  color: var(--sys-fg);
+  border-radius: 12px 12px 0 0;
+  overflow: hidden;
+  font-family: -apple-system, 'SF Pro Text', Inter, sans-serif;
+  transform: translateY(100%);
+  transition: transform 340ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.android .sheet {
+  border-radius: 0;
+  font-family: Roboto, Inter, sans-serif;
+}
+.form .sheet {
+  border-radius: 34px;
+  transform: translateY(40px);
+  opacity: 0;
+  transition:
+    transform 340ms cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 200ms ease;
+}
+.on .shim {
+  opacity: 1;
+}
+.on .sheet {
+  transform: none;
+  opacity: 1;
+}
+
+/* iOS's bar: Don't Allow, the title, Allow (bold, off until a switch is on). */
+.bar {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 14px 16px 10px;
+}
+.barTitle {
+  font-size: 17px;
+  font-weight: 600;
+}
+.barButton {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sys-tint);
+  font: inherit;
+  font-size: 17px;
+  cursor: pointer;
+}
+.barAllow {
+  justify-self: end;
+  font-weight: 600;
+}
+.barButton:disabled {
+  color: var(--sys-fg2);
+  cursor: default;
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 16px 24px;
+}
+.head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 8px 20px;
+  text-align: center;
+}
+.icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 14px;
+}
+.title {
+  margin: 4px 0 0;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.android .title {
+  font-size: 24px;
+  font-weight: 400;
+}
+.text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--sys-fg2);
+}
+
+.section {
+  margin-top: 22px;
+}
+.sectionHead {
+  margin: 0 0 6px 16px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--sys-fg2);
+}
+.android .sectionHead {
+  margin-left: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--sys-tint);
+}
+.group {
+  border-radius: 10px;
+  background: var(--sys-group);
+  overflow: hidden;
+}
+.android .group {
+  border-radius: 20px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 17px;
+}
+.row + .row {
+  box-shadow: inset 0 0.5px 0 var(--sys-sep);
+}
+.rowLabel {
+  flex: 1;
+}
+.turnOn {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  background: none;
+  color: var(--sys-tint);
+  font: inherit;
+  font-size: 17px;
+  text-align: start;
+  cursor: pointer;
+}
+.footnote {
+  margin: 10px 16px 0;
+  font-size: 13px;
+  color: var(--sys-fg2);
+}
+.sym {
+  font-family: 'Material Symbols Rounded';
+  font-size: 22px;
+  line-height: 1;
+  font-variation-settings: 'FILL' 1;
+}
+
+/* The switch: iOS's (51×31, green when on); Android's Material 3 (its track and thumb in the tint). */
+.switch {
+  position: relative;
+  flex: none;
+  width: 51px;
+  height: 31px;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: var(--sys-off);
+  cursor: pointer;
+  transition: background 200ms ease;
+}
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  transition: transform 200ms ease;
+}
+.switchOn {
+  background: var(--sys-on);
+}
+.switchOn::after {
+  transform: translateX(20px);
+}
+.android .switch {
+  width: 52px;
+  height: 32px;
+}
+.android .switch::after {
+  top: 8px;
+  left: 8px;
+  width: 16px;
+  height: 16px;
+  background: #73777f;
+  box-shadow: none;
+}
+.android .switchOn::after {
+  top: 4px;
+  left: 4px;
+  width: 24px;
+  height: 24px;
+  background: var(--sys-bg);
+}
+
+/* Android's foot: Cancel and Allow. */
+.foot {
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 24px 16px;
+}
+.outline,
+.filled {
+  min-width: 96px;
+  height: 40px;
+  padding: 0 24px;
+  border-radius: 20px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.outline {
+  border: 1px solid #73777f;
+  background: none;
+  color: var(--sys-tint);
+}
+.filled {
+  border: 0;
+  background: var(--sys-tint);
+  color: var(--sys-bg);
+}
+.filled:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
